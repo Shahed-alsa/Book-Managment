@@ -8,7 +8,13 @@ class Book extends Model
 {
     protected $fillable = [
         'name',
-        'author',
+        'author_id',
         'descrition',
     ];
+
+    public function author()
+    {
+        return $this->belongsTo(Author::class);
+    }
+
 }
