@@ -2,58 +2,61 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Books\StoreBookRequest;
+use App\Models\Author;
 use App\Models\Book;
 use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    // 1. GET /api/authors/{author}/books
+    public function authorBooks(Author $author)
     {
-        $books = Book::all();
-        return response()->json($books);
+        return response()->json($author->books, 200);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreBookRequest $request)
+    // 2. POST /api/authors/{author}/books
+    public function storeForAuthor(Request $request, Author $author)
     {
-        $data = $request->validated();
-        $book = Book::create($data);
-        return response()->json($book);
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'descrition' => 'nullable|string',
+        ]);
+
+        $book = $author->books()->create($validated);
+
+        return response()->json($book, 201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    // 3. GET /api/books/{book}/author
+    public function bookAuthor(Book $book)
     {
-        $book = Book::where('id',$id)->get();
-        return response()->json($book);
+        return response()->json($book->author, 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(StoreBookRequest $request, string $id)
+    // 4. PUT /api/books/{book}/author
+    public function updateAuthor(Request $request, Book $book)
     {
-        $data = $request->validated();
+        $validated = $request->validate([
+            'author_id' => 'required|exists:authors,id',
+        ]);
 
-        $book = Book::where('id',$id)->firstOrFail();
-        $book->update($data);
-        return response()->json($book);
+        $book->update([
+            'author_id' => $validated['author_id'],
+        ]);
+
+        return response()->json($book->fresh('author'), 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    // 5. DELETE /api/books/{book}/author
+    public function removeAuthor(Book $book)
     {
-        $book = Book::where('id',$id)->firstOrFail();
-        $book->delete();
+        $book->update([
+            'author_id' => null,
+        ]);
+
+        return response()->json([
+            'message' => 'Author removed from book successfully',
+            'book' => $book,
+        ], 200);
     }
 }
