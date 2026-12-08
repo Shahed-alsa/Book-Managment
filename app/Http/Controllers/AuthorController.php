@@ -1,45 +1,35 @@
- <?php
+<?php
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Authors\StoreAuthorRequest;
+use App\Http\Requests\Authors\UpdateAuthorRequest;
+use App\Http\Resources\AuthorResource;
 use App\Models\Author;
-use Illuminate\Http\Request;
 
 class AuthorController extends Controller
 {
     public function index()
     {
-        return response()->json(Author::all(), 200);
+        return AuthorResource::collection(Author::all());
     }
 
-    public function store(Request $request)
+    public function store(StoreAuthorRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string',
-            'phone_number' => 'nullable|string',
-            'age' => 'required|integer',
-            'email' => 'required|email|unique:authors,email',
-        ]);
-        $author = Author::create($data);
-        return response()->json($author, 201);
+        $author = Author::create($request->validated());
+        return (new AuthorResource($author))->response()->setStatusCode(201);
     }
 
     public function show($id)
     {
-        return response()->json(Author::findOrFail($id), 200);
+        return new AuthorResource(Author::findOrFail($id));
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateAuthorRequest $request, $id)
     {
         $author = Author::findOrFail($id);
-        $data = $request->validate([
-            'name' => 'sometimes|required|string',
-            'phone_number' => 'nullable|string',
-            'age' => 'sometimes|required|integer',
-            'email' => 'sometimes|required|email|unique:authors,email,' . $author->id,
-        ]);
-        $author->update($data);
-        return response()->json($author, 200);
+        $author->update($request->validated());
+        return new AuthorResource($author);
     }
 
     public function destroy($id)

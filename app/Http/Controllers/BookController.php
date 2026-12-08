@@ -8,6 +8,50 @@ use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
+    // --- CRUD للكتب ---
+
+    public function index()
+    {
+        return response()->json(Book::all(), 200);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'descrition' => 'nullable|string',
+            'author_id' => 'nullable|exists:authors,id',
+        ]);
+
+        $book = Book::create($validated);
+        return response()->json($book, 201);
+    }
+
+    public function show(Book $book)
+    {
+        return response()->json($book, 200);
+    }
+
+    public function update(Request $request, Book $book)
+    {
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'descrition' => 'nullable|string',
+            'author_id' => 'nullable|exists:authors,id',
+        ]);
+
+        $book->update($validated);
+        return response()->json($book, 200);
+    }
+
+    public function destroy(Book $book)
+    {
+        $book->delete();
+        return response()->json(['message' => 'Deleted'], 200);
+    }
+
+    // --- العلاقات (Author <-> Book) ---
+
     // 1. GET /api/authors/{author}/books
     public function authorBooks(Author $author)
     {
@@ -23,7 +67,6 @@ class BookController extends Controller
         ]);
 
         $book = $author->books()->create($validated);
-
         return response()->json($book, 201);
     }
 
