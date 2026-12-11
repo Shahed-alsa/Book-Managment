@@ -1,15 +1,13 @@
 <?php
 
-use App\Http\Controllers\BookController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\BookCategoryController;
+use App\Http\Controllers\CategoryController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::apiResource('categories', CategoryController::class);
 
-Route::get('/authors/{author}/books', [BookController::class, 'authorBooks']);
-Route::post('/authors/{author}/books', [BookController::class, 'storeForAuthor']);
-Route::get('/books/{book}/author', [BookController::class, 'bookAuthor']);
-Route::put('/books/{book}/author', [BookController::class, 'updateAuthor']);
-Route::delete('/books/{book}/author', [BookController::class, 'removeAuthor']);
+Route::post('/books/{id}/categories/attach', [BookCategoryController::class, 'attach']);
+Route::delete('/books/{id}/categories/detach', [BookCategoryController::class, 'detach']);
+Route::put('/books/{id}/categories/sync', [BookCategoryController::class, 'sync']);
+Route::post('/books/{id}/categories/sync-without-detaching', [BookCategoryController::class, 'syncWithoutDetaching']);
+Route::patch('/books/{id}/categories/toggle', [BookCategoryController::class, 'toggle']);
